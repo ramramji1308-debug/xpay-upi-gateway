@@ -14,7 +14,7 @@ White-label UPI payment gateway for Hostinger shared hosting. **No Paytm API key
 
 1. In Hostinger, create a MySQL database and user. Note the DB name, user and password.
 2. Upload the contents of `server/` into `public_html` (or into a subdomain folder such as `public_html/pay`).
-3. Import `server/schema.sql` via phpMyAdmin.
+3. Import `server/schema.sql` via phpMyAdmin. If you already imported the first version, run `server/upgrade.sql` instead.
 4. Edit `server/config.php`:
    - `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`
    - `APP_URL` → your full URL, e.g. `https://pay.yourdomain.com`
@@ -35,11 +35,17 @@ Also change in Admin → Settings:
 - **Partners** — create resellers with their own API key and secret
 - **SMS Log** — every SMS from the APK, match to an order manually if needed
 - **Integrate** — ready copy/paste snippets
-- **Settings** — brand name, logo URL, support email/WhatsApp, auto-confirm rules, match window, tokens, admin password
+- **Settings** — brand name, logo URL, support email/WhatsApp, auto-confirm rules, match window, tokens, admin password. **Generate random API secret / SMS token** buttons are provided under each field.
 
-## Change UPI / QR
+## Change UPI / QR / Bank
 
 Admin → **UPI / QR**. Add each UPI ID with a label and merchant name, tick **Default QR** for the one to use. Per-order UPI can also be chosen by passing `upi_id` in `create_order.php`.
+
+- **Upload UPI QR from gallery** — choose an image; it is shown on the payment page instead of the generated QR.
+- **Bank details** — account number, IFSC and holder name.
+- **Upload bank MQR from gallery** — bank QR image shown in the “Pay by bank transfer” section on the payment page.
+
+Uploaded images are saved in `server/uploads/`. Keep that folder writable.
 
 ## Add the gateway to your website
 
