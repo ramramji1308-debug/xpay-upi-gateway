@@ -49,6 +49,8 @@ Uploaded images are saved in `server/uploads/`. Keep that folder writable.
 
 ## Add the gateway to your website
 
+Full developer documentation with webhook verification and copy/paste examples: **[API.md](API.md)**
+
 ### 1. Redirect flow
 ```js
 const res = await fetch('https://pay.yourdomain.com/api/create_order.php', {
