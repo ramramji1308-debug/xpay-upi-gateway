@@ -14,29 +14,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exec_sql('DELETE FROM orders WHERE id=?', [(int) $_POST['id']]);
         $msg = 'Order deleted.';
     } elseif ($action === 'save_upi') {
-        $id = (int) ($_POST['id'] ?? 0);
-        $old = $id ? one('SELECT * FROM upi_accounts WHERE id=?', [$id]) : null;
-        $upiQr = upload_image('upi_qr', 'upi_qr') ?: ($old['upi_qr_path'] ?? '');
-        $bankQr = upload_image('bank_qr', 'bank_qr') ?: ($old['bank_qr_path'] ?? '');
-        $data = [
-            trim($_POST['label'] ?? ''),
-            trim($_POST['upi_id'] ?? ''),
-            trim($_POST['merchant_name'] ?? 'XPay'),
-            isset($_POST['active']) ? 1 : 0,
-            isset($_POST['is_default']) ? 1 : 0,
-            trim($_POST['bank_account'] ?? ''),
-            trim($_POST['bank_ifsc'] ?? ''),
-            trim($_POST['bank_holder'] ?? ''),
-            $upiQr,
-            $bankQr,
-        ];
-        if ($data[4]) exec_sql('UPDATE upi_accounts SET is_default=0');
-        if ($id) {
-            exec_sql('UPDATE upi_accounts SET label=?, upi_id=?, merchant_name=?, active=?, is_default=?, bank_account=?, bank_ifsc=?, bank_holder=?, upi_qr_path=?, bank_qr_path=? WHERE id=?', [...$data, $id]);
-        } else {
-            exec_sql('INSERT INTO upi_accounts (label,upi_id,merchant_name,active,is_default,bank_account,bank_ifsc,bank_holder,upi_qr_path,bank_qr_path) VALUES (?,?,?,?,?,?,?,?,?,?)', $data);
+        try {
+            $id = (int) ($_POST['id'] ?? 0);
+            $old = $id ? one('SELECT * FROM upi_accounts WHERE id=?', [$id]) : null;
+            $upiQr = upload_image('upi_qr', 'upi_qr') ?: ($old['upi_qr_path'] ?? '');
+            $bankQr = upload_image('bank_qr', 'bank_qr') ?: ($old['bank_qr_path'] ?? '');
+            $data = [
+                trim($_POST['label'] ?? ''),
+                trim($_POST['upi_id'] ?? ''),
+                trim($_POST['merchant_name'] ?? 'XPay'),
+                isset($_POST['active']) ? 1 : 0,
+                isset($_POST['is_default']) ? 1 : 0,
+                trim($_POST['bank_account'] ?? ''),
+                trim($_POST['bank_ifsc'] ?? ''),
+                trim($_POST['bank_holder'] ?? ''),
+                $upiQr,
+                $bankQr,
+            ];
+            if ($data[4]) exec_sql('UPDATE upi_accounts SET is_default=0');
+            if ($id) {
+                exec_sql('UPDATE upi_accounts SET label=?, upi_id=?, merchant_name=?, active=?, is_default=?, bank_account=?, bank_ifsc=?, bank_holder=?, upi_qr_path=?, bank_qr_path=? WHERE id=?', [...$data, $id]);
+            } else {
+                exec_sql('INSERT INTO upi_accounts (label,upi_id,merchant_name,active,is_default,bank_account,bank_ifsc,bank_holder,upi_qr_path,bank_qr_path) VALUES (?,?,?,?,?,?,?,?,?,?)', $data);
+            }
+            $msg = 'UPI account saved.';
+        } catch (Throwable $e) {
+            $text = $e->getMessage();
+            if (stripos($text, 'column') !== false) {
+                $msg = 'Database columns missing. Run server/upgrade.sql in phpMyAdmin first. Error: ' . $text;
+            } else {
+                $msg = 'Could not save UPI. Error: ' . $text;
+            }
         }
-        $msg = 'UPI account saved.';
     } elseif ($action === 'delete_upi') {
         exec_sql('DELETE FROM upi_accounts WHERE id=?', [(int) $_POST['id']]);
         $msg = 'UPI account deleted.';
