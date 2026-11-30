@@ -58,6 +58,19 @@ function gen_key($prefix = 'xp_') {
     return $prefix . bin2hex(random_bytes(12));
 }
 
+function upload_image($field, $prefix) {
+    if (empty($_FILES[$field]['tmp_name']) || !is_uploaded_file($_FILES[$field]['tmp_name'])) return '';
+    $ext = strtolower(pathinfo($_FILES[$field]['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) return '';
+    $dir = __DIR__ . '/uploads';
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    $name = $prefix . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
+    if (move_uploaded_file($_FILES[$field]['tmp_name'], $dir . '/' . $name)) {
+        return 'uploads/' . $name;
+    }
+    return '';
+}
+
 function hmac_sign($data, $secret) {
     return hash_hmac('sha256', $data, $secret);
 }
